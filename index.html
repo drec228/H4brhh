@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PATCHS 360 | Premium Xbox 360 Patches</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800;900&family=Syncopate:wght@700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles-confetti@2.12.0/tsparticles.confetti.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tsparticles/all@3.1.0/tsparticles.all.bundle.min.js"></script>
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #ffffff;
+            --accent: #00ff88; 
+            --bg: #050505;
+            --card-bg: #0f0f0f;
+            --glass: rgba(255, 255, 255, 0.05);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; user-select: none; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        #tsparticles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: #000;
+        }
+
+        .gradient-sphere {
+            position: fixed;
+            width: 800px; height: 800px;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.12) 0%, transparent 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            filter: blur(100px);
+            animation: pulse 15s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+            to { transform: translate(-50%, -50%) scale(1.3); opacity: 0.7; }
+        }
+
+        .screen {
+            min-height: 100vh;
+            display: none;
+            padding: 40px;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            animation: fadeIn 0.8s forwards;
+        }
+
+        .screen.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #screen-google {
+            background: radial-gradient(circle at center, #051a10 0%, #000 100%);
+            perspective: 1000px;
+        }
+
+        .login-hero {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: floatUI 6s ease-in-out infinite;
+        }
+
+        @keyframes floatUI {
+            0%, 100% { transform: translateY(0) rotateX(0deg); }
+            50% { transform: translateY(-20px) rotateX(2deg); }
+        }
+
+        .login-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(4rem, 15vw, 8rem);
+            font-weight: 900;
+            letter-spacing: -4px;
+            color: #fff;
+            text-transform: uppercase;
+            line-height: 0.85;
+            margin-bottom: 10px;
+            background: linear-gradient(to bottom, #fff 20%, #00ff88 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 40px rgba(0, 255, 136, 0.2));
+            position: relative;
+        }
+
+        .login-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 12px;
+            color: #fff;
+            margin-bottom: 80px;
+            font-weight: 300;
+            text-transform: uppercase;
+            opacity: 0.5;
+            display: block;
+        }
+
+        .btn-google-ultra {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            padding: 24px 60px;
+            border-radius: 100px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+            backdrop-filter: blur(15px);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .btn-google-ultra:hover {
+            transform: scale(1.05) translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.3);
+            color: var(--accent);
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass);
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 15px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            color: white;
+            transition: var(--transition);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: black;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+        }
+
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .nav-logo { font-family: 'Syncopate', sans-serif; font-weight: 900; background: linear-gradient(90deg, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .user-pill { background: rgba(255,255,255,0.05); padding: 8px 16px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; }
+
+        .cart-trigger { position: relative; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: rgba(0, 255, 136, 0.15); border: 1px solid var(--accent); border-radius: 14px; color: var(--accent); cursor: pointer; }
+
+        .btn-exit { background: rgba(255, 50, 50, 0.1); color: #ff4444; border: 1px solid rgba(255, 50, 50, 0.2); width: 50px; height: 50px; border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .search-container { width: 100%; max-width: 600px; margin: 110px auto 20px; padding: 0 20px; }
+
+        .category-tabs { display: flex; gap: 12px; margin: 20px 0 40px; overflow-x: auto; padding: 5px 20px 15px; }
+        .tab { padding: 10px 24px; border-radius: 12px; background: rgba(255,255,255,0.03); cursor: pointer; color: #888; white-space: nowrap; }
+        .tab.active { background: var(--accent); color: black; }
+
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; width: 100%; max-width: 1200px; margin: 0 auto 100px; padding: 0 20px; }
+
+        .game-card { background: #0f0f0f; border-radius: 28px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.05); transition: 0.4s; position: relative; }
+        .game-thumb { width: 100%; height: 360px; background-size: cover; background-position: center; mask-image: linear-gradient(to bottom, black 75%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent 100%); }
+        .game-info { padding: 25px; margin-top: -50px; background: linear-gradient(to top, #0f0f0f 80%, transparent); }
+        .game-cat-tag { font-size: 0.65rem; color: var(--accent); background: rgba(0, 255, 136, 0.1); padding: 4px 12px; border-radius: 50px; }
+
+        .btn-download { background: #00acee; color: white; width: 100%; margin-top: 15px; padding: 14px; border-radius: 14px; border: none; font-weight: 800; cursor: pointer; animation: pulseBtn 1s infinite alternate; }
+
+        @keyframes pulseBtn { from { box-shadow: 0 0 5px #00acee; } to { box-shadow: 0 0 20px #00acee; } }
+
+        .adm-panel { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000; z-index: 2000; display: none; padding: 60px; overflow-y: auto; }
+        .adm-nav { display: flex; gap: 40px; margin-bottom: 50px; border-bottom: 1px solid #222; }
+        .adm-nav-item { padding-bottom: 20px; cursor: pointer; opacity: 0.5; }
+        .adm-nav-item.active { opacity: 1; color: var(--accent); border-bottom: 2px solid var(--accent); }
+        .adm-content-section { display: none; }
+        .adm-content-section.active { display: block; }
+
+        .modal { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); z-index: 3000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: #0a0a0a; padding: 40px; border-radius: 32px; max-width: 550px; width: 100%; border: 1px solid rgba(255,255,255,0.1); }
+        
+        #cart-count { background: #fff; color: #000; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; position: absolute; top: -8px; right: -8px; }
+        .json-area { width: 100%; height: 150px; background: #111; color: #00ff88; font-family: monospace; padding: 15px; border-radius: 12px; resize: none; border: 1px solid #333; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="tsparticles"></div>
+    <div class="gradient-sphere"></div>
+
+    <section id="screen-google" class="screen active">
+        <div class="login-hero">
+            <h1 class="login-logo">PATCHS<br>360</h1>
+            <span class="login-subtitle">O FUTURO DO XBOX 360.</span>
+            <button class="btn-google-ultra" onclick="handleGoogleLogin()">
+                <i class="fab fa-google"></i>
+                <span>ACESSAR COM O GOOGLE</span>
+            </button>
+        </div>
+    </section>
+
+    <section id="screen-register" class="screen">
+        <div class="glass-card">
+            <h2 style="margin-bottom: 20px; font-family: 'Orbitron';">FINALIZAR PERFIL</h2>
+            <input type="text" id="reg-user" placeholder="Seu Nome Completo">
+            <input type="text" id="reg-pix-login" placeholder="Sua Chave PIX" oninput="this.value = this.value.toUpperCase()">
+            <button class="btn-main" onclick="finishRegistration()">Sincronizar Conta</button>
+        </div>
+    </section>
+
+    <section id="screen-main" class="screen" style="justify-content: flex-start; padding: 0;">
+        <nav>
+            <div class="nav-logo">PATCHS 360</div>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div class="user-pill">
+                    <div style="width: 8px; height: 8px; background: var(--accent); border-radius: 50%;"></div>
+                    <span id="user-display" style="font-size: 0.8rem; font-weight: 800;"></span>
+                </div>
+                <div class="cart-trigger" onclick="toggleModal('cart-modal')">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cart-count">0</span>
+                </div>
+                <button class="btn-exit" onclick="logout()">
+                    <i class="fa-solid fa-power-off"></i>
+                </button>
+            </div>
+        </nav>
+
+        <div class="search-container">
+            <input type="text" id="search-bar" placeholder="Pesquisar patches..." onkeyup="filterGames()">
+            <div class="category-tabs">
+                <div class="tab active" onclick="filterCat('Todos')">Todos</div>
+                <div class="tab" onclick="filterCat('Futebol')">Futebol</div>
+                <div class="tab" onclick="filterCat('Luta')">Luta</div>
+                <div class="tab" onclick="filterCat('Ação')">Ação</div>
+            </div>
+        </div>
+
+        <div class="games-grid" id="games-container"></div>
+
+        <footer>
+            <p>&copy; 2024 RGH SUPERMIL - <span class="secret-trigger" onclick="handleSecretClick()">Ivo</span></p>
+        </footer>
+    </section>
+
+    <div id="desc-modal" class="modal"><div class="modal-content"><h2 id="modal-title"></h2><p id="modal-text" style="margin:20px 0; line-height:1.6;"></p><button class="btn-main" onclick="toggleModal('desc-modal')">Fechar</button></div></div>
+    
+    <div id="buy-modal" class="modal">
+        <div class="modal-content">
+            <h2>FINALIZAR AQUISIÇÃO</h2>
+            <input type="text" id="buy-name" placeholder="Nome Completo">
+            <input type="text" id="buy-pix-key" placeholder="Sua Chave PIX">
+            <div style="background: #000; padding: 10px; border: 1px dashed var(--accent); margin: 10px 0;">
+                <code id="pix-code" style="font-size: 0.7rem; color: var(--accent);">00020126330014BR.GOV.BCB.PIX011198094955015520400005303986540515.005802BR5901N6001C62070503Ivo63045115</code>
+            </div>
+            <button class="btn-main" onclick="confirmPayment()">Notificar Atendente</button>
+            <button onclick="toggleModal('buy-modal')" style="background:none; border:none; color:gray; width:100%; cursor:pointer; margin-top:10px;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="adm-screen" class="adm-panel">
+        <div style="display: flex; justify-content: space-between;">
+            <h1 style="font-family: 'Syncopate'; font-size: 1.2rem;">ADM CENTRAL</h1>
+            <button onclick="closeAdm()" style="color: white; background: none; border: 1px solid #333; padding: 10px; cursor:pointer;">Sair</button>
+        </div>
+        <div class="adm-nav">
+            <div class="adm-nav-item active" onclick="switchAdmTab('users')">Pessoas Logadas</div>
+            <div class="adm-nav-item" onclick="switchAdmTab('stats')">Estatísticas</div>
+            <div class="adm-nav-item" onclick="switchAdmTab('games')">Gerenciar Jogos</div>
+        </div>
+
+        <div id="adm-users" class="adm-content-section active">
+            <table style="width:100%; border-collapse: collapse;">
+                <thead><tr style="text-align:left; border-bottom: 1px solid #222;"><th>USUÁRIO</th><th>PIX</th><th>SOLICITAÇÃO</th><th>AÇÃO</th></tr></thead>
+                <tbody id="adm-users-list"></tbody>
+            </table>
+        </div>
+
+        <div id="adm-stats" class="adm-content-section">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="glass-card" style="max-width: 100%; text-align: center;"><h4>VISITAS</h4><h2 id="total-visits">0</h2></div>
+                <div class="glass-card" style="max-width: 100%; text-align: center;"><h4>ONLINE</h4><h2 id="online-users">0</h2></div>
+            </div>
+        </div>
+
+        <div id="adm-games" class="adm-content-section">
+            <textarea id="johnson-input" class="json-area" placeholder="JSON aqui..."></textarea>
+            <button class="btn-main" onclick="applyJohnsonCode()">Aplicar Código Johnson</button>
+            <div style="margin-top:40px;">
+                <input type="text" id="new-game-title" placeholder="Título">
+                <input type="text" id="new-game-price" placeholder="Preço">
+                <input type="text" id="new-game-link" placeholder="Download Link">
+                <input type="text" id="new-game-thumb" placeholder="URL Imagem">
+                <select id="new-game-cat"><option>Futebol</option><option>Luta</option><option>Ação</option></select>
+                <button class="btn-main" onclick="addNewGame()">Adicionar Patch</button>
+            </div>
+            <table style="width:100%; margin-top:20px;"><tbody id="adm-games-list"></tbody></table>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal"><div class="modal-content"><h2>MINHA BIBLIOTECA</h2><div id="my-downloads"></div><button class="btn-main" onclick="toggleModal('cart-modal')" style="margin-top:20px;">Fechar</button></div></div>
+
+    <script>
+        // CONFIGURAÇÃO DO SEU ADM
+        const rafaelivo36@gmail.com = "SEU_EMAIL_AQUI@GMAIL.COM";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC4Wl1S3ALEVtb3aZ61A2ZEPaDo24F_LMo",
+            authDomain: "kv-xbox-360.firebaseapp.com",
+            projectId: "kv-xbox-360",
+            storageBucket: "kv-xbox-360.firebasestorage.app",
+            messagingSenderId: "742398674190",
+            appId: "1:742398674190:web:62b64a9167d4f32844435f"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        let currentUser = null;
+        let secretCounter = 0;
+        let unlockedGames = [];
+        let salesRequests = [];
+        let games = [
+            { id: 1, title: "FIFA 24 PATCH V3", cat: "Futebol", price: "35,00", desc: "Patch atualizado 2024.", thumb: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=400&q=80", link: "#" }
+        ];
+
+        async function handleGoogleLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                // FALLBACK PARA LOCALHOST: Usar signInWithPopup, se falhar ou estiver no localhost, o console avisará sobre o Authorized Domain
+                const result = await firebase.auth().signInWithPopup(provider);
+                if(result.user) {
+                    const saved = localStorage.getItem('up_' + result.user.uid);
+                    if(saved) {
+                        currentUser = JSON.parse(saved);
+                        currentUser.email = result.user.email;
+                        loginDone();
+                    } else {
+                        window.tmpUid = result.user.uid;
+                        window.tmpEmail = result.user.email;
+                        navigate('screen-register');
+                    }
+                }
+            } catch (e) { alert("Erro no login. Verifique o console ou Domínios Autorizados no Firebase."); console.log(e); }
+        }
+
+        function finishRegistration() {
+            const u = document.getElementById('reg-user').value;
+            const p = document.getElementById('reg-pix-login').value;
+            if(u.length < 3) return;
+            currentUser = { user: u, pix: p, email: window.tmpEmail };
+            localStorage.setItem('up_' + window.tmpUid, JSON.stringify(currentUser));
+            loginDone();
+        }
+
+        function loginDone() {
+            document.getElementById('user-display').innerText = currentUser.user.split(" ")[0].toUpperCase();
+            renderGames();
+            navigate('screen-main');
+        }
+
+        function handleSecretClick() {
+            secretCounter++;
+            if(secretCounter >= 3) {
+                if(currentUser && currentUser.email === ADMIN_EMAIL) {
+                    document.getElementById('adm-screen').style.display = 'block';
+                    updateAdmLists();
+                } else { alert("Acesso negado."); }
+                secretCounter = 0;
+            }
+        }
+
+        // BLOQUEIO F12/TECLAS
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0)))) {
+                return false;
+            }
+        };
+
+        function renderGames(data = games) {
+            const container = document.getElementById('games-container');
+            container.innerHTML = data.map(game => {
+                const isFree = !game.price || game.price === "0";
+                const isUnlocked = unlockedGames.includes(game.id) || isFree;
+                return `
+                <div class="game-card">
+                    <div class="game-thumb" style="background-image: url('${game.thumb}')"></div>
+                    <div class="game-info">
+                        <span class="game-cat-tag">${game.cat}</span>
+                        <h3 style="margin:10px 0;">${game.title}</h3>
+                        <div style="font-weight:900; font-size:1.4rem;">${isFree ? 'GRÁTIS' : 'R$ '+game.price}</div>
+                        <div style="display:flex; gap:10px; margin-top:15px;">
+                            <button class="btn-main" style="width:50px" onclick="showDesc(${game.id})"><i class="fas fa-info"></i></button>
+                            ${!isUnlocked ? `<button class="btn-main" style="background:var(--accent)" onclick="openBuy(${game.id})">COMPRAR</button>` : ''}
+                        </div>
+                        ${isUnlocked ? `<button class="btn-download" onclick="window.open('${game.link}')">BAIXAR</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function filterCat(cat) { 
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderGames(cat === 'Todos' ? games : games.filter(g => g.cat === cat));
+        }
+
+        function filterGames() {
+            const v = document.getElementById('search-bar').value.toLowerCase();
+            renderGames(games.filter(g => g.title.toLowerCase().includes(v)));
+        }
+
+        function showDesc(id) {
+            const g = games.find(x => x.id === id);
+            document.getElementById('modal-title').innerText = g.title;
+            document.getElementById('modal-text').innerText = g.desc;
+            toggleModal('desc-modal');
+        }
+
+        let selBuy = null;
+        function openBuy(id) { selBuy = games.find(g => g.id === id); toggleModal('buy-modal'); }
+
+        function confirmPayment() {
+            salesRequests.push({ user: currentUser.user, gameTitle: selBuy.title, gameId: selBuy.id });
+            window.open(`https://wa.me/5551998382881?text=Pagamento%20Realizado%20Patch:%20${selBuy.title}`);
+            toggleModal('buy-modal');
+        }
+
+        function updateAdmLists() {
+            document.getElementById('adm-users-list').innerHTML = salesRequests.map((r, i) => `
+                <tr style="border-bottom: 1px solid #111;"><td style="padding:15px;">${r.user}</td><td>---</td><td>${r.gameTitle}</td><td><button onclick="approve(${i})">LIBERAR</button></td></tr>
+            `).join('');
+            document.getElementById('adm-games-list').innerHTML = games.map(g => `<tr style="border-bottom: 1px solid #111;"><td style="padding:10px;">${g.title}</td><td><button onclick="deleteGame(${g.id})">X</button></td></tr>`).join('');
+        }
+
+        function approve(i) {
+            unlockedGames.push(salesRequests[i].gameId);
+            salesRequests.splice(i, 1);
+            updateAdmLists(); renderGames(); updateCart();
+            confetti({ particleCount: 100 });
+        }
+
+        function updateCart() {
+            const unlocked = games.filter(g => unlockedGames.includes(g.id));
+            document.getElementById('cart-count').innerText = unlocked.length;
+            document.getElementById('my-downloads').innerHTML = unlocked.map(g => `<div style="padding:15px; border-bottom:1px solid #222;">${g.title} <a href="${g.link}" style="color:var(--accent); float:right;">Download</a></div>`).join('');
+        }
+
+        function addNewGame() {
+            games.push({
+                id: Date.now(),
+                title: document.getElementById('new-game-title').value,
+                price: document.getElementById('new-game-price').value,
+                link: document.getElementById('new-game-link').value,
+                thumb: document.getElementById('new-game-thumb').value,
+                cat: document.getElementById('new-game-cat').value,
+                desc: "Novo patch adicionado."
+            }); renderGames(); updateAdmLists();
+        }
+
+        function applyJohnsonCode() {
+            try {
+                const d = JSON.parse(document.getElementById('johnson-input').value);
+                d.forEach(x => { x.id = Date.now() + Math.random(); games.push(x); });
+                renderGames(); alert("OK!");
+            } catch(e) { alert("Erro JSON"); }
+        }
+
+        function navigate(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        function toggleModal(id) { const m = document.getElementById(id); m.style.display = (m.style.display === 'flex') ? 'none' : 'flex'; }
+        function closeAdm() { document.getElementById('adm-screen').style.display = 'none'; }
+        function logout() { location.reload(); }
+        function switchAdmTab(t) {
+            document.querySelectorAll('.adm-nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelectorAll('.adm-content-section').forEach(s => s.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('adm-'+t).classList.add('active');
+        }
+
+        tsParticles.load("tsparticles", { particles: { number: { value: 50 }, color: { value: "#00ff88" }, links: { enable: true, color: "#00ff88", opacity: 0.1 }, move: { enable: true, speed: 0.5 } } });
+    </script>
+</body>
+</html>
